@@ -19,6 +19,14 @@ The sample Keyboard screen provides a full on-screen keyboard:
 
 HID usage IDs are shared across hosts. On macOS, Win/Cmd is Command and Alt/Opt is Option. On Linux, Win/Cmd is Super.
 
+Windows layout:
+
+![Windows keyboard layout](docs/screenshots/keyboard-windows.png)
+
+Mac layout:
+
+![Mac keyboard layout](docs/screenshots/keyboard-mac.png)
+
 Tested connection:
 
 - Android(Peripheral) <--> Android(Central)
