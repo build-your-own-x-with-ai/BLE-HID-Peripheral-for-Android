@@ -34,7 +34,8 @@
         <activity
             android:name=".KeyboardActivity"
             android:exported="false"
-            android:launchMode="singleTask" />
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
         <activity
             android:name=".JoystickActivity"
             android:exported="false"

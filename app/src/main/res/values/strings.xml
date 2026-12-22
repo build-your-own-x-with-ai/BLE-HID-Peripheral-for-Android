@@ -7,6 +7,8 @@
     <string name="ok">OK</string>
     <string name="ble_joystick">BLE Joystick</string>
     <string name="ble_keyboard">BLE Keyboard</string>
+    <string name="keyboard_hint">Pair this device as a Windows keyboard. Keys also work on macOS and Linux: Win is Command / Super, Alt is Option.</string>
+    <string name="keyboard_send">Send</string>
     <string name="ble_mouse">BLE Mouse</string>
     <string name="ble_hid">BLE HID</string>
 </resources>

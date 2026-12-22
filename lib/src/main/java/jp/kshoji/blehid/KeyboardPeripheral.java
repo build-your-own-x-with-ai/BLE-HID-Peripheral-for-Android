@@ -14,9 +14,25 @@ public final class KeyboardPeripheral extends HidPeripheral {
     private static final String TAG = KeyboardPeripheral.class.getSimpleName();
 
     public static final int MODIFIER_KEY_NONE = 0;
-    public static final int MODIFIER_KEY_CTRL = 1;
-    public static final int MODIFIER_KEY_SHIFT = 2;
-    public static final int MODIFIER_KEY_ALT = 4;
+    public static final int MODIFIER_KEY_CTRL = 0x01;
+    public static final int MODIFIER_KEY_SHIFT = 0x02;
+    public static final int MODIFIER_KEY_ALT = 0x04;
+    /** Left GUI: Windows key on Windows, Command on macOS, Super on Linux. */
+    public static final int MODIFIER_KEY_GUI = 0x08;
+    public static final int MODIFIER_KEY_WIN = MODIFIER_KEY_GUI;
+    public static final int MODIFIER_KEY_RIGHT_CTRL = 0x10;
+    public static final int MODIFIER_KEY_RIGHT_SHIFT = 0x20;
+    public static final int MODIFIER_KEY_RIGHT_ALT = 0x40;
+    public static final int MODIFIER_KEY_RIGHT_GUI = 0x80;
+
+    public static final int KEY_ENTER = 0x28;
+    public static final int KEY_ESC = 0x29;
+    public static final int KEY_BACKSPACE = 0x2a;
+    public static final int KEY_TAB = 0x2b;
+    public static final int KEY_SPACE = 0x2c;
+    public static final int KEY_DELETE = 0x4c;
+    public static final int KEY_END = 0x4d;
+    public static final int KEY_APPLICATION = 0x65;
 
     public static final int KEY_F1 = 0x3a;
     public static final int KEY_F2 = 0x3b;
@@ -353,6 +369,17 @@ public final class KeyboardPeripheral extends HidPeripheral {
         report[KEY_PACKET_KEY_INDEX] = keyCode;
         
         addInputReport(report);
+    }
+
+    /**
+     * Press and release one key, including any modifier bits.
+     *
+     * @param modifier modifier bits such as {@link #MODIFIER_KEY_CTRL} or {@link #MODIFIER_KEY_WIN}
+     * @param keyCode HID usage ID
+     */
+    public void sendKeyPress(final byte modifier, final byte keyCode) {
+        sendKeyDown(modifier, keyCode);
+        sendKeyUp();
     }
 
     private static final byte[] EMPTY_REPORT = new byte[8];
