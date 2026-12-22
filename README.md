@@ -10,6 +10,15 @@ Android device will behave as:
 - BLE Keyboard
 - BLE Joystick
 
+The sample Keyboard screen provides a full on-screen keyboard:
+
+- **Windows** layout: Esc, F1–F12, letters, numbers, symbols, Bksp, Tab, Caps, Enter, Shift, Ctrl, Win, Alt, Menu, Space, and navigation keys
+- **Mac** layout: the same HID keys with Mac labels such as `esc`, `del`, `return`, `ctrl`, `opt`, and `cmd`
+- Switch layouts with the **Windows / Mac** control in the top-right of the Keyboard screen
+- Shift is one-shot; Ctrl / Win / Alt (or ctrl / cmd / opt) stay latched for shortcuts such as `Ctrl+C` or `Cmd+C`
+
+HID usage IDs are shared across hosts. On macOS, Win/Cmd is Command and Alt/Opt is Option. On Linux, Win/Cmd is Super.
+
 Tested connection:
 
 - Android(Peripheral) <--> Android(Central)

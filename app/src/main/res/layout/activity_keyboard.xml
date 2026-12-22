@@ -7,7 +7,7 @@
     android:background="@color/keyboard_background"
     android:orientation="vertical"
     android:paddingLeft="@dimen/activity_horizontal_margin"
-    android:paddingTop="8dp"
+    android:paddingTop="4dp"
     android:paddingRight="@dimen/activity_horizontal_margin"
     android:paddingBottom="8dp"
     tools:context=".KeyboardActivity">
@@ -16,37 +16,13 @@
         android:id="@+id/keyboardHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/keyboard_hint"
+        android:text="@string/keyboard_hint_windows"
         android:textSize="13sp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <EditText
-            android:id="@+id/editText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ems="10"
-            android:imeOptions="actionSend"
-            android:inputType="text"
-            android:text="@string/hello" />
-
-        <Button
-            android:id="@+id/sendButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/keyboard_send" />
-    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1"
         android:fillViewport="true">
 

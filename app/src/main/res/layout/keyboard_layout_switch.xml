@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="8dp"
+    android:background="#33FFFFFF"
+    android:orientation="horizontal"
+    android:padding="2dp">
+
+    <TextView
+        android:id="@+id/windowsLayoutButton"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:background="@drawable/keyboard_layout_switch_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minWidth="64dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:text="@string/keyboard_layout_windows"
+        android:textAllCaps="false"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/macLayoutButton"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:background="@drawable/keyboard_layout_switch_background"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:minWidth="48dp"
+        android:paddingLeft="10dp"
+        android:paddingRight="10dp"
+        android:text="@string/keyboard_layout_mac"
+        android:textAllCaps="false"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+</LinearLayout>

@@ -1,5 +1,6 @@
 package jp.kshoji.blehid.sample;
 
+import android.content.SharedPreferences;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -10,6 +11,8 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import androidx.appcompat.app.ActionBar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,9 +32,17 @@ import jp.kshoji.blehid.sample.R.string;
  */
 public class KeyboardActivity extends AbstractBleActivity {
 
+    private static final String PREFS_NAME = "keyboard_prefs";
+    private static final String PREF_MAC_LAYOUT = "mac_layout";
+
     private KeyboardPeripheral keyboard;
     private int latchedModifiers;
+    private boolean macLayout;
     private final List<ModifierButton> modifierButtons = new ArrayList<>();
+    private LinearLayout keyboardRows;
+    private TextView keyboardHint;
+    private TextView windowsLayoutButton;
+    private TextView macLayoutButton;
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -39,17 +50,26 @@ public class KeyboardActivity extends AbstractBleActivity {
         setContentView(layout.activity_keyboard);
 
         setTitle(getString(string.ble_keyboard));
+        setupLayoutSwitch();
 
-        findViewById(id.sendButton).setOnClickListener(new OnClickListener() {
+        keyboardRows = findViewById(id.keyboardRows);
+        keyboardHint = findViewById(id.keyboardHint);
+        macLayout = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).getBoolean(PREF_MAC_LAYOUT, false);
+
+        windowsLayoutButton.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(final View view) {
-                if (keyboard != null) {
-                    keyboard.sendKeys(((TextView) findViewById(id.editText)).getText().toString());
-                }
+                setMacLayout(false);
+            }
+        });
+        macLayoutButton.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(final View view) {
+                setMacLayout(true);
             }
         });
 
-        buildWindowsKeyboard((LinearLayout) findViewById(id.keyboardRows));
+        rebuildKeyboard();
     }
 
     @Override
@@ -68,53 +88,70 @@ public class KeyboardActivity extends AbstractBleActivity {
         }
     }
 
+    private void setMacLayout(final boolean useMacLayout) {
+        if (macLayout == useMacLayout) {
+            return;
+        }
+        macLayout = useMacLayout;
+        final SharedPreferences.Editor editor = getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit();
+        editor.putBoolean(PREF_MAC_LAYOUT, macLayout);
+        editor.apply();
+        releaseLatchedModifiers();
+        rebuildKeyboard();
+    }
+
+    private void rebuildKeyboard() {
+        keyboardRows.removeAllViews();
+        modifierButtons.clear();
+        if (macLayout) {
+            buildMacKeyboard(keyboardRows);
+            keyboardHint.setText(string.keyboard_hint_mac);
+        } else {
+            buildWindowsKeyboard(keyboardRows);
+            keyboardHint.setText(string.keyboard_hint_windows);
+        }
+        refreshLayoutButtons();
+        refreshModifierButtons();
+    }
+
+    private void setupLayoutSwitch() {
+        final ActionBar actionBar = getSupportActionBar();
+        if (actionBar == null) {
+            return;
+        }
+        actionBar.setDisplayShowCustomEnabled(true);
+        final View switchView = getLayoutInflater().inflate(layout.keyboard_layout_switch, null);
+        actionBar.setCustomView(switchView, new ActionBar.LayoutParams(
+                ActionBar.LayoutParams.WRAP_CONTENT,
+                ActionBar.LayoutParams.WRAP_CONTENT,
+                Gravity.END | Gravity.CENTER_VERTICAL));
+        windowsLayoutButton = switchView.findViewById(id.windowsLayoutButton);
+        macLayoutButton = switchView.findViewById(id.macLayoutButton);
+    }
+
+    private void refreshLayoutButtons() {
+        tintLayoutButton(windowsLayoutButton, !macLayout);
+        tintLayoutButton(macLayoutButton, macLayout);
+    }
+
+    private void tintLayoutButton(final TextView button, final boolean selected) {
+        if (button == null) {
+            return;
+        }
+        button.setSelected(selected);
+        button.setTextColor(getResources().getColor(
+                selected ? color.colorPrimaryDark : android.R.color.white));
+    }
+
+    private void releaseLatchedModifiers() {
+        latchedModifiers = 0;
+        if (keyboard != null) {
+            keyboard.sendKeyUp();
+        }
+    }
+
     private void buildWindowsKeyboard(final LinearLayout container) {
-        addRow(container,
-                key("Esc", KeyboardPeripheral.KEY_ESC),
-                key("F1", KeyboardPeripheral.KEY_F1),
-                key("F2", KeyboardPeripheral.KEY_F2),
-                key("F3", KeyboardPeripheral.KEY_F3),
-                key("F4", KeyboardPeripheral.KEY_F4),
-                key("F5", KeyboardPeripheral.KEY_F5),
-                key("F6", KeyboardPeripheral.KEY_F6),
-                key("F7", KeyboardPeripheral.KEY_F7),
-                key("F8", KeyboardPeripheral.KEY_F8),
-                key("F9", KeyboardPeripheral.KEY_F9),
-                key("F10", KeyboardPeripheral.KEY_F10),
-                key("F11", KeyboardPeripheral.KEY_F11),
-                key("F12", KeyboardPeripheral.KEY_F12));
-
-        addRow(container,
-                character("`", "~"),
-                character("1", "!"),
-                character("2", "@"),
-                character("3", "#"),
-                character("4", "$"),
-                character("5", "%"),
-                character("6", "^"),
-                character("7", "&"),
-                character("8", "*"),
-                character("9", "("),
-                character("0", ")"),
-                character("-", "_"),
-                character("=", "+"),
-                key("Bksp", KeyboardPeripheral.KEY_BACKSPACE, 1.6f));
-
-        addRow(container,
-                key("Tab", KeyboardPeripheral.KEY_TAB, 1.4f),
-                letter("Q"), letter("W"), letter("E"), letter("R"), letter("T"),
-                letter("Y"), letter("U"), letter("I"), letter("O"), letter("P"),
-                character("[", "{"),
-                character("]", "}"),
-                character("\\", "|"));
-
-        addRow(container,
-                key("Caps", KeyboardPeripheral.KEY_CAPS_LOCK, 1.6f),
-                letter("A"), letter("S"), letter("D"), letter("F"), letter("G"),
-                letter("H"), letter("J"), letter("K"), letter("L"),
-                character(";", ":"),
-                character("'", "\""),
-                key("Enter", KeyboardPeripheral.KEY_ENTER, 1.8f));
+        addCommonTopRows(container, "Bksp", "Enter", "Caps");
 
         addRow(container,
                 modifier("Shift", KeyboardPeripheral.MODIFIER_KEY_SHIFT, 1.8f),
@@ -145,6 +182,88 @@ public class KeyboardActivity extends AbstractBleActivity {
                 key("↑", KeyboardPeripheral.KEY_UP_ARROW),
                 key("↓", KeyboardPeripheral.KEY_DOWN_ARROW),
                 key("→", KeyboardPeripheral.KEY_RIGHT_ARROW));
+    }
+
+    private void buildMacKeyboard(final LinearLayout container) {
+        addCommonTopRows(container, "del", "return", "caps");
+
+        addRow(container,
+                modifier("shift", KeyboardPeripheral.MODIFIER_KEY_SHIFT, 1.8f),
+                letter("Z"), letter("X"), letter("C"), letter("V"), letter("B"),
+                letter("N"), letter("M"),
+                character(",", "<"),
+                character(".", ">"),
+                character("/", "?"),
+                modifier("shift", KeyboardPeripheral.MODIFIER_KEY_RIGHT_SHIFT, 1.8f));
+
+        addRow(container,
+                modifier("ctrl", KeyboardPeripheral.MODIFIER_KEY_CTRL, 1.4f),
+                modifier("opt", KeyboardPeripheral.MODIFIER_KEY_ALT, 1.4f),
+                modifier("cmd", KeyboardPeripheral.MODIFIER_KEY_GUI, 1.6f),
+                key("space", KeyboardPeripheral.KEY_SPACE, 4.2f),
+                modifier("cmd", KeyboardPeripheral.MODIFIER_KEY_RIGHT_GUI, 1.6f),
+                modifier("opt", KeyboardPeripheral.MODIFIER_KEY_RIGHT_ALT, 1.4f));
+
+        addRow(container,
+                key("home", KeyboardPeripheral.KEY_HOME),
+                key("pgup", KeyboardPeripheral.KEY_PAGE_UP),
+                key("del", KeyboardPeripheral.KEY_DELETE),
+                key("end", KeyboardPeripheral.KEY_END),
+                key("pgdn", KeyboardPeripheral.KEY_PAGE_DOWN),
+                key("←", KeyboardPeripheral.KEY_LEFT_ARROW),
+                key("↑", KeyboardPeripheral.KEY_UP_ARROW),
+                key("↓", KeyboardPeripheral.KEY_DOWN_ARROW),
+                key("→", KeyboardPeripheral.KEY_RIGHT_ARROW));
+    }
+
+    private void addCommonTopRows(final LinearLayout container, final String backspaceLabel,
+                                  final String enterLabel, final String capsLabel) {
+        addRow(container,
+                key(macLayout ? "esc" : "Esc", KeyboardPeripheral.KEY_ESC),
+                key("F1", KeyboardPeripheral.KEY_F1),
+                key("F2", KeyboardPeripheral.KEY_F2),
+                key("F3", KeyboardPeripheral.KEY_F3),
+                key("F4", KeyboardPeripheral.KEY_F4),
+                key("F5", KeyboardPeripheral.KEY_F5),
+                key("F6", KeyboardPeripheral.KEY_F6),
+                key("F7", KeyboardPeripheral.KEY_F7),
+                key("F8", KeyboardPeripheral.KEY_F8),
+                key("F9", KeyboardPeripheral.KEY_F9),
+                key("F10", KeyboardPeripheral.KEY_F10),
+                key("F11", KeyboardPeripheral.KEY_F11),
+                key("F12", KeyboardPeripheral.KEY_F12));
+
+        addRow(container,
+                character("`", "~"),
+                character("1", "!"),
+                character("2", "@"),
+                character("3", "#"),
+                character("4", "$"),
+                character("5", "%"),
+                character("6", "^"),
+                character("7", "&"),
+                character("8", "*"),
+                character("9", "("),
+                character("0", ")"),
+                character("-", "_"),
+                character("=", "+"),
+                key(backspaceLabel, KeyboardPeripheral.KEY_BACKSPACE, 1.6f));
+
+        addRow(container,
+                key(macLayout ? "tab" : "Tab", KeyboardPeripheral.KEY_TAB, 1.4f),
+                letter("Q"), letter("W"), letter("E"), letter("R"), letter("T"),
+                letter("Y"), letter("U"), letter("I"), letter("O"), letter("P"),
+                character("[", "{"),
+                character("]", "}"),
+                character("\\", "|"));
+
+        addRow(container,
+                key(capsLabel, KeyboardPeripheral.KEY_CAPS_LOCK, 1.6f),
+                letter("A"), letter("S"), letter("D"), letter("F"), letter("G"),
+                letter("H"), letter("J"), letter("K"), letter("L"),
+                character(";", ":"),
+                character("'", "\""),
+                key(enterLabel, KeyboardPeripheral.KEY_ENTER, 1.8f));
     }
 
     private void addRow(final LinearLayout container, final KeySpec... keys) {
@@ -216,7 +335,7 @@ public class KeyboardActivity extends AbstractBleActivity {
         }
         keyboard.sendKeyPress((byte) modifiers, spec.keyCode);
 
-        // Shift is one-shot, like a physical keyboard tap. Ctrl/Win/Alt stay latched for shortcuts.
+        // Shift is one-shot. Ctrl/Win/Alt or Control/Option/Command stay latched for shortcuts.
         latchedModifiers &= ~(KeyboardPeripheral.MODIFIER_KEY_SHIFT | KeyboardPeripheral.MODIFIER_KEY_RIGHT_SHIFT);
         refreshModifierButtons();
         if (latchedModifiers != 0) {
